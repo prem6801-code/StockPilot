@@ -1,11 +1,10 @@
 # StockPilot AI
-
-A daily NIFTY 50 stock-research POC. It downloads daily historical candles, calculates technical indicators, creates a transparent rule-based screening score, and displays results in a React dashboard.
+A daily NIFTY 50 research POC: download daily candles, calculate technical indicators, screen swing-trading candidates with transparent rules and view the results in a React dashboard.
 
 ## Architecture
 - `frontend/`: React + TypeScript + MUI
 - `backend/`: Node.js + Express API gateway
-- `quant-engine/`: Python + FastAPI data and technical analysis service
+- `quant-engine/`: Python + FastAPI market-data and technical-analysis service
 
 ## Run locally
 Start three terminals.
@@ -35,12 +34,12 @@ npm run dev
 ```
 Open http://localhost:5173.
 
-## POC scope
+## Current POC
 - NIFTY 50 constituent snapshot
-- Daily historical candles via yfinance
+- Daily historical candles fetched with yfinance
 - EMA 20/50/200, RSI 14, MACD, ATR 14 and volume ratio
-- Rule-based score and BUY CANDIDATE / WATCH / HOLD / WEAK labels
-- React dashboard, search, refresh and stock detail modal
+- Experimental rule-based score with BUY CANDIDATE / WATCH / HOLD / WEAK labels
+- Searchable dashboard with stock detail and risk factors
 
 ## Limitations
-The list of constituents is a dated snapshot and must be reviewed against the official NSE Indices constituent download after index rebalances. yfinance is an unofficial Yahoo Finance interface and is not an exchange-authorised feed; availability, timeliness, data adjustments and permitted use are not guaranteed. A score is a heuristic, not a calibrated probability, and labels are not investment recommendations. This POC has no fundamentals, news/LLM analysis, backtesting, historical report store, portfolio risk engine or order execution.
+The constituent list is a static snapshot and must be reviewed against the official NSE Indices constituent CSV after changes. yfinance is an unofficial data interface; freshness, completeness, adjustments and permitted use are not guaranteed. The score is a heuristic, not a calibrated probability or investment advice. No news/LLM, company fundamentals, backtesting, persistent report history, portfolio risk analysis or order execution is included yet.
