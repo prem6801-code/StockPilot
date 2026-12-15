@@ -1,17 +1,46 @@
 # StockPilot AI
 
-A daily NIFTY 50 stock research POC. The application fetches daily historical candles, computes technical indicators, ranks swing-trading candidates using transparent rules, and presents the results in a React dashboard.
+A daily NIFTY 50 stock-research POC. It downloads daily historical candles, calculates technical indicators, creates a transparent rule-based screening score, and displays results in a React dashboard.
 
 ## Architecture
+- `frontend/`: React + TypeScript + MUI
+- `backend/`: Node.js + Express API gateway
+- `quant-engine/`: Python + FastAPI data and technical analysis service
 
-- `backend/`: Node.js + Express gateway and report API
-- `quant-engine/`: Python + FastAPI data, indicator, screening and report service
-- `frontend/`: React + TypeScript dashboard
+## Run locally
+Start three terminals.
 
-## Data and limitations
+**1. Quant engine**
+```bash
+cd quant-engine
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
 
-The first POC uses `yfinance` historical daily data for research and demonstration. It is an unofficial data interface and is not a licensed exchange feed. Data can be delayed, incomplete or unavailable. Verify timestamps and corporate-action adjustments before relying on results. The screener is illustrative research, not investment advice or a prediction of returns. It does not place orders.
+**2. Backend**
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Development
+**3. Frontend**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173.
 
-See each application's README for local setup. The frontend proxies `/api` to the Node backend, and Node proxies quantitative endpoints to FastAPI.
+## POC scope
+- NIFTY 50 constituent snapshot
+- Daily historical candles via yfinance
+- EMA 20/50/200, RSI 14, MACD, ATR 14 and volume ratio
+- Rule-based score and BUY CANDIDATE / WATCH / HOLD / WEAK labels
+- React dashboard, search, refresh and stock detail modal
+
+## Limitations
+The list of constituents is a dated snapshot and must be reviewed against the official NSE Indices constituent download after index rebalances. yfinance is an unofficial Yahoo Finance interface and is not an exchange-authorised feed; availability, timeliness, data adjustments and permitted use are not guaranteed. A score is a heuristic, not a calibrated probability, and labels are not investment recommendations. This POC has no fundamentals, news/LLM analysis, backtesting, historical report store, portfolio risk engine or order execution.
