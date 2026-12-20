@@ -1,29 +1,23 @@
 # StockPilot Quant Engine
 
-Daily NIFTY 50 research API using yfinance historical daily candles.
+Daily NIFTY 500 screening API with a provider abstraction, MongoDB persistence, reusable technical indicators, fundamental normalization, separate short-/long-term scoring and daily recommendation snapshots.
 
-## Setup
-
+## Run
 ```bash
 cd quant-engine
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+# Start MongoDB and configure MONGODB_URI
 uvicorn app.main:app --reload --port 8000
 ```
+Endpoints: `/health`, `/api/v1/universe`, `/api/v1/report`, `/api/v1/report?refresh=true`, `/api/v1/stocks/{symbol}`.
 
-Windows PowerShell activation: `.venv\\Scripts\\Activate.ps1`.
+MongoDB stores daily OHLCV, fundamentals, universe and two horizon recommendation snapshots per stock/candle date. Without MONGODB_URI, persistence is disabled and reported as such.
 
-## Endpoints
+The scheduler runs weekdays at 18:30 Asia/Kolkata. Run one API process/worker only; disable with ENABLE_DAILY_SCHEDULER=false when using multiple workers. Exchange holidays are not explicitly queried; the job processes the latest available provider candles.
 
-- `GET /health`
-- `GET /api/v1/universe`
-- `GET /api/v1/report`
-- `GET /api/v1/report?refresh=true`
-- `GET /api/v1/stocks/{symbol}`
+Run tests with `pytest -q`.
 
-The first report request downloads a year of daily candles for the current hard-coded NIFTY 50 snapshot; results are cached in process memory. For a daily production report, persist snapshots and schedule refreshes after verified market-data availability.
-
-## Important
-
-The constituent list is a snapshot, not dynamically retrieved from NSE. Verify it against the official current constituent file and update it periodically. yfinance is an unofficial interface; availability, timestamps, adjustments and usage terms are not guaranteed. The score is an experimental heuristic, not a probability or investment recommendation.
+The NIFTY constituent CSV may change or deny access; failures are explicit. yfinance is unofficial and its prices/fundamentals may be delayed or incomplete. Replace it with a licensed provider before relying on results. Initial scoring thresholds are experimental and not sector-adjusted or backtested. No order execution.

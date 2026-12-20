@@ -1,17 +1,14 @@
-# StockPilot AI
+# StockPilot
 
-A daily NIFTY 50 stock research POC. The application fetches daily historical candles, computes technical indicators, ranks swing-trading candidates using transparent rules, and presents the results in a React dashboard.
+Personal Indian-equity research workspace for daily NIFTY 500 discovery and separate short-term/long-term stock screening. No automated order execution.
 
-## Architecture
+- `frontend/`: React + TypeScript + MUI white-mode dashboard
+- `backend/`: Node.js + Express API gateway
+- `quant-engine/`: Python + FastAPI data, analysis and recommendation services
+- MongoDB: daily candles, fundamentals, universe and recommendation snapshots
 
-- `backend/`: Node.js + Express gateway and report API
-- `quant-engine/`: Python + FastAPI data, indicator, screening and report service
-- `frontend/`: React + TypeScript dashboard
+See component READMEs and `quant-engine/.env.example` for local setup.
 
-## Data and limitations
+Current capabilities: dynamic NIFTY 500 constituent loading, pluggable provider contract with yfinance adapter, optional MongoDB persistence, reusable technical indicators, separate short-/long-term scoring, weekday end-of-day scheduler, and dual-horizon dashboard.
 
-The first POC uses `yfinance` historical daily data for research and demonstration. It is an unofficial data interface and is not a licensed exchange feed. Data can be delayed, incomplete or unavailable. Verify timestamps and corporate-action adjustments before relying on results. The screener is illustrative research, not investment advice or a prediction of returns. It does not place orders.
-
-## Development
-
-See each application's README for local setup. The frontend proxies `/api` to the Node backend, and Node proxies quantitative endpoints to FastAPI.
+yfinance is unofficial and thresholds are experimental. Verify data freshness, provider licensing, corporate actions and financial statements independently. Scores are not calibrated probabilities or personalized investment advice.

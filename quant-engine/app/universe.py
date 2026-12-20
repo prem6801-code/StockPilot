@@ -1,58 +1,31 @@
-# NIFTY 50 constituents as an application snapshot.
-# Review/update this list against the official NSE Indices constituent download
-# periodically; index composition changes over time.
-# Symbols use NSE trading symbols, without the Yahoo Finance .NS suffix.
-
-NIFTY50 = [
-    {"symbol": "ADANIENT", "name": "Adani Enterprises", "sector": "Energy"},
-    {"symbol": "ADANIPORTS", "name": "Adani Ports and SEZ", "sector": "Industrials"},
-    {"symbol": "APOLLOHOSP", "name": "Apollo Hospitals", "sector": "Healthcare"},
-    {"symbol": "ASIANPAINT", "name": "Asian Paints", "sector": "Consumer"},
-    {"symbol": "AXISBANK", "name": "Axis Bank", "sector": "Financial Services"},
-    {"symbol": "BAJAJ-AUTO", "name": "Bajaj Auto", "sector": "Automobile"},
-    {"symbol": "BAJAJFINSV", "name": "Bajaj Finserv", "sector": "Financial Services"},
-    {"symbol": "BAJFINANCE", "name": "Bajaj Finance", "sector": "Financial Services"},
-    {"symbol": "BEL", "name": "Bharat Electronics", "sector": "Industrials"},
-    {"symbol": "BHARTIARTL", "name": "Bharti Airtel", "sector": "Telecommunications"},
-    {"symbol": "CIPLA", "name": "Cipla", "sector": "Healthcare"},
-    {"symbol": "COALINDIA", "name": "Coal India", "sector": "Energy"},
-    {"symbol": "DRREDDY", "name": "Dr. Reddy's Laboratories", "sector": "Healthcare"},
-    {"symbol": "EICHERMOT", "name": "Eicher Motors", "sector": "Automobile"},
-    {"symbol": "ETERNAL", "name": "Eternal", "sector": "Consumer"},
-    {"symbol": "GRASIM", "name": "Grasim Industries", "sector": "Materials"},
-    {"symbol": "HCLTECH", "name": "HCL Technologies", "sector": "Information Technology"},
-    {"symbol": "HDFCBANK", "name": "HDFC Bank", "sector": "Financial Services"},
-    {"symbol": "HDFCLIFE", "name": "HDFC Life Insurance", "sector": "Financial Services"},
-    {"symbol": "HEROMOTOCO", "name": "Hero MotoCorp", "sector": "Automobile"},
-    {"symbol": "HINDALCO", "name": "Hindalco Industries", "sector": "Materials"},
-    {"symbol": "HINDUNILVR", "name": "Hindustan Unilever", "sector": "Consumer"},
-    {"symbol": "ICICIBANK", "name": "ICICI Bank", "sector": "Financial Services"},
-    {"symbol": "INDUSINDBK", "name": "IndusInd Bank", "sector": "Financial Services"},
-    {"symbol": "INFY", "name": "Infosys", "sector": "Information Technology"},
-    {"symbol": "ITC", "name": "ITC", "sector": "Consumer"},
-    {"symbol": "JIOFIN", "name": "Jio Financial Services", "sector": "Financial Services"},
-    {"symbol": "JSWSTEEL", "name": "JSW Steel", "sector": "Materials"},
-    {"symbol": "KOTAKBANK", "name": "Kotak Mahindra Bank", "sector": "Financial Services"},
-    {"symbol": "LT", "name": "Larsen & Toubro", "sector": "Industrials"},
-    {"symbol": "M&M", "name": "Mahindra & Mahindra", "sector": "Automobile"},
-    {"symbol": "MARUTI", "name": "Maruti Suzuki", "sector": "Automobile"},
-    {"symbol": "NESTLEIND", "name": "Nestlé India", "sector": "Consumer"},
-    {"symbol": "NTPC", "name": "NTPC", "sector": "Utilities"},
-    {"symbol": "ONGC", "name": "ONGC", "sector": "Energy"},
-    {"symbol": "POWERGRID", "name": "Power Grid Corporation", "sector": "Utilities"},
-    {"symbol": "RELIANCE", "name": "Reliance Industries", "sector": "Energy"},
-    {"symbol": "SBILIFE", "name": "SBI Life Insurance", "sector": "Financial Services"},
-    {"symbol": "SBIN", "name": "State Bank of India", "sector": "Financial Services"},
-    {"symbol": "SHRIRAMFIN", "name": "Shriram Finance", "sector": "Financial Services"},
-    {"symbol": "SUNPHARMA", "name": "Sun Pharmaceutical", "sector": "Healthcare"},
-    {"symbol": "TATACONSUM", "name": "Tata Consumer Products", "sector": "Consumer"},
-    {"symbol": "TATAMOTORS", "name": "Tata Motors", "sector": "Automobile"},
-    {"symbol": "TATASTEEL", "name": "Tata Steel", "sector": "Materials"},
-    {"symbol": "TCS", "name": "Tata Consultancy Services", "sector": "Information Technology"},
-    {"symbol": "TECHM", "name": "Tech Mahindra", "sector": "Information Technology"},
-    {"symbol": "TITAN", "name": "Titan Company", "sector": "Consumer"},
-    {"symbol": "TRENT", "name": "Trent", "sector": "Consumer"},
-    {"symbol": "ULTRACEMCO", "name": "UltraTech Cement", "sector": "Materials"},
-    {"symbol": "WIPRO", "name": "Wipro", "sector": "Information Technology"},
-    {"symbol": "TATATECH", "name": "Tata Technologies", "sector": "Industrials"},
-]
+from __future__ import annotations
+import logging, os, time
+from datetime import datetime, timezone
+from io import StringIO
+import pandas as pd
+import requests
+logger=logging.getLogger("stockpilot.universe")
+DEFAULT_NIFTY500_CSV="https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv"
+_cache={"items":None,"fetched_at":None,"loaded_at":0}
+def load_universe(force:bool=False)->list[dict]:
+    if _cache["items"] is not None and not force and time.monotonic()-_cache["loaded_at"] < 86400: return _cache["items"]
+    url=os.getenv("NIFTY500_CSV_URL",DEFAULT_NIFTY500_CSV)
+    response=requests.get(url,timeout=30,headers={"User-Agent":"StockPilot personal research app/1.0"})
+    response.raise_for_status()
+    frame=pd.read_csv(StringIO(response.content.decode("utf-8-sig")))
+    required={"Company Name","Industry","Symbol"}
+    missing=required.difference(frame.columns)
+    if missing: raise ValueError(f"Constituent CSV missing columns: {sorted(missing)}")
+    items=[]
+    for row in frame.fillna("").to_dict("records"):
+        symbol=str(row["Symbol"]).strip().upper()
+        if symbol:
+            items.append({"symbol":symbol,"name":str(row["Company Name"]).strip(),
+                "sector":str(row["Industry"]).strip() or "Unclassified",
+                "series":str(row.get("Series","")).strip(),"isin":str(row.get("ISIN Code","")).strip(),"index":"NIFTY 500"})
+    if not items: raise ValueError("NIFTY 500 source returned no constituents")
+    _cache.update({"items":items,"fetched_at":datetime.now(timezone.utc).isoformat(),"loaded_at":time.monotonic()})
+    logger.info("Loaded %d NIFTY 500 constituents",len(items))
+    return items
+def universe_metadata():
+    return {"index":"NIFTY 500","source":os.getenv("NIFTY500_CSV_URL",DEFAULT_NIFTY500_CSV),"fetched_at":_cache["fetched_at"]}
