@@ -21,7 +21,7 @@ async function proxyQuant(path, res) {
   try {
     const response = await fetch(`${QUANT_ENGINE_URL}${path}`, {
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(120_000)
+      signal: AbortSignal.timeout(600_000)
     });
     const body = await response.json();
     res.status(response.status).json(body);

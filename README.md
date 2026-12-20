@@ -1,45 +1,14 @@
-# StockPilot AI
-A daily NIFTY 50 research POC: download daily candles, calculate technical indicators, screen swing-trading candidates with transparent rules and view the results in a React dashboard.
+# StockPilot
 
-## Architecture
-- `frontend/`: React + TypeScript + MUI
+Personal Indian-equity research workspace for daily NIFTY 500 discovery and separate short-term/long-term stock screening. No automated order execution.
+
+- `frontend/`: React + TypeScript + MUI white-mode dashboard
 - `backend/`: Node.js + Express API gateway
-- `quant-engine/`: Python + FastAPI market-data and technical-analysis service
+- `quant-engine/`: Python + FastAPI data, analysis and recommendation services
+- MongoDB: daily candles, fundamentals, universe and recommendation snapshots
 
-## Run locally
-Start three terminals.
+See component READMEs and `quant-engine/.env.example` for local setup.
 
-**1. Quant engine**
-```bash
-cd quant-engine
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+Current capabilities: dynamic NIFTY 500 constituent loading, pluggable provider contract with yfinance adapter, optional MongoDB persistence, reusable technical indicators, separate short-/long-term scoring, weekday end-of-day scheduler, and dual-horizon dashboard.
 
-**2. Backend**
-```bash
-cd backend
-npm install
-cp .env.example .env
-npm run dev
-```
-
-**3. Frontend**
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173.
-
-## Current POC
-- NIFTY 50 constituent snapshot
-- Daily historical candles fetched with yfinance
-- EMA 20/50/200, RSI 14, MACD, ATR 14 and volume ratio
-- Experimental rule-based score with BUY CANDIDATE / WATCH / HOLD / WEAK labels
-- Searchable dashboard with stock detail and risk factors
-
-## Limitations
-The constituent list is a static snapshot and must be reviewed against the official NSE Indices constituent CSV after changes. yfinance is an unofficial data interface; freshness, completeness, adjustments and permitted use are not guaranteed. The score is a heuristic, not a calibrated probability or investment advice. No news/LLM, company fundamentals, backtesting, persistent report history, portfolio risk analysis or order execution is included yet.
+yfinance is unofficial and thresholds are experimental. Verify data freshness, provider licensing, corporate actions and financial statements independently. Scores are not calibrated probabilities or personalized investment advice.

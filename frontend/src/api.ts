@@ -1,7 +1,7 @@
 import axios from "axios";
 import type { Report, Stock } from "./types";
 
-const api = axios.create({ baseURL: "/api", timeout: 130_000 });
+const api = axios.create({ baseURL: "/api", timeout: 610_000 });
 
 export async function getReport(refresh = false): Promise<Report> {
   const response = await api.get<Report>("/report", {
