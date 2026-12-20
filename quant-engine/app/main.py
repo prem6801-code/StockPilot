@@ -1,7 +1,7 @@
 import logging,os
 from concurrent.futures import ThreadPoolExecutor,as_completed
 from contextlib import asynccontextmanager
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
 from typing import Any
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -75,7 +75,13 @@ def _payload():
         "disclaimer":"Research screening only. Rule-based scores are not calibrated probabilities or personalized investment advice. Verify data and risks independently."}
 
 def get_report(force=False):
-    if _cache["items"] is not None and not force: return _payload()
+    if _cache["items"] is not None and not force:
+        try:
+            generated=datetime.fromisoformat(_cache["generated_at"])
+            if datetime.now(timezone.utc)-generated < timedelta(hours=20):
+                return _payload()
+        except (TypeError,ValueError):
+            pass
     try: items,errors,saved=_build_report()
     except Exception as exc:
         logger.exception("Report generation failed")
